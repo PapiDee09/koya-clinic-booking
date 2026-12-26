@@ -30,12 +30,16 @@ def db():
 
 @app.middleware("http")
 async def auth(req: Request, next_call):
-    if req.url.path == "/" or req.url.path.startswith("/static/"):
+    if req.url.path in ("/", "/health") or req.url.path.startswith("/static/"):
         return await next_call(req)
     api_key = os.getenv("API_KEY", "")
     if not api_key or not hmac.compare_digest(api_key,req.headers.get("X-API-Key","")):
         return err("invalid API key",401)
     return await next_call(req)
+
+@app.get("/health")
+def health():
+    return {"status": "ok"}
 
 @app.get("/")
 def homepage():
